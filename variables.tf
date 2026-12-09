@@ -21,6 +21,13 @@ EOT
     response_models     = optional(map(string))
     response_parameters = optional(map(bool))
   }))
-  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.api_gateway_method_responses : (
+        contains(["ANY", "DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"], v.http_method)
+      )
+    ])
+    error_message = "must be one of: \"ANY\", \"DELETE\", \"GET\", \"HEAD\", \"OPTIONS\", \"PATCH\", \"POST\", \"PUT\""
+  }
 }
 
